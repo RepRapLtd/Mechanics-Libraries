@@ -1,0 +1,82 @@
+x = 50.0  # Overall rectangle length along X (mm)
+y = 50.0   # Overall rectangle width along Y (mm)
+w = 1.6    # Bar width in the XY plane (mm)
+h = 0.625    # Bar height along Z (mm)
+p = 4.0    # Centre-to-centre pitch of the long bars along Y (mm)
+
+import math
+import FreeCAD as App
+import Part
+
+# Square-ended serpentine: long bars run along X, with short
+# connecting bars at alternating ends.
+#
+# Preserve the specified pitch, fitting as many complete rows as
+# possible. Any unused Y space is divided equally between the margins.
+
+if not all(math.isfinite(v) and v > 0 for v in (x, y, w, h, p)):
+    raise ValueError("x, y, w, h and p must be finite positive numbers.")
+
+if x <= 2 * w:
+    raise ValueError("x must exceed 2*w to leave space between the end links.")
+
+if p <= w:
+    raise ValueError("p must exceed w to leave gaps between the long bars.")
+
+if y < w + p:
+    raise ValueError("y must be at least w+p to accommodate two long bars.")
+
+intervals = (y - w) / p
+nearest = round(intervals)
+
+if math.isclose(intervals, nearest, rel_tol=0.0, abs_tol=1e-10):
+    intervals = nearest  # Avoid losing a row to floating-point round-off.
+
+n = math.floor(intervals) + 1
+used_y = w + (n - 1) * p
+y_start = max(0.0, (y - used_y) / 2.0)
+
+pieces = []
+
+for i in range(n):
+    row_y = y_start + i * p
+
+    # Long horizontal bar.
+    pieces.append(
+        Part.makeBox(x, w, h, App.Vector(0, row_y, 0))
+    )
+
+    if i < n - 1:
+        # Connect to the next row, alternating right and left ends.
+        # Overlap both rows to ensure a solid union.
+        link_x = x - w if i % 2 == 0 else 0.0
+
+        pieces.append(
+            Part.makeBox(w, p + w, h, App.Vector(link_x, row_y, 0))
+        )
+
+# Fuse all bars into a single solid and remove redundant edges.
+shape = pieces[0].fuse(pieces[1:]).removeSplitter()
+
+if not shape.isValid() or len(shape.Solids) != 1:
+    raise RuntimeError("The zig-zag could not be fused into one valid solid.")
+
+# Create a new document.
+doc = App.newDocument("Zigzag")
+obj = doc.addObject("Part::Feature", "Zigzag")
+obj.Label = "Zig-zag ({0} rows)".format(n)
+obj.Shape = shape
+doc.recompute()
+
+if App.GuiUp:
+    import FreeCADGui as Gui
+
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+
+App.Console.PrintMessage(
+    "Created {0} rows; pitch {1:g} mm; footprint {2:g} x {3:g} mm; "
+    "Y margin {4:g} mm at each side.\n".format(
+        n, p, x, used_y, y_start
+    )
+)

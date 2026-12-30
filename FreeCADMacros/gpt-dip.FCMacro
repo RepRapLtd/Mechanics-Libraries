@@ -1,0 +1,94 @@
+"""Upside-down DIP-8 FFF socket. Edit dimensions below and rerun in
+the generated document. Print flat, hole axis vertical. In plan, looking
+into the socket, put the notch at +Y. Pin 1 is then at upper right.
+The numbers refer to the inverted IC. All lengths in mm.
+"""
+import FreeCAD as App
+import Part
+from math import sqrt
+
+PITCH = 2.54
+ROW_CENTRES = 7.62
+CONTACT_GAP = ROW_CENTRES + 0.48  # opposed flat faces, tune to the actual IC
+POCKET_LENGTH = 10.6
+FLOOR = 1.6
+DEPTH = 7.0                      # from seat to rim
+BEVEL = 0.5                      # 45 degree entry
+EJECT_DIAMETER = 3.0
+WEB = 0.8                        # true normal separation between conductors
+SIDE = 24.0                      # square footprint
+END_WALL = 1.2                   # insulation beyond each end of the IC
+
+V = App.Vector
+
+def prism(points, z, height):
+    vertices = [V(x,y,z) for x,y in points]
+    return Part.Face(Part.makePolygon(vertices + vertices[:1])).extrude(V(0,0,height))
+
+def build():
+    a,b,r = CONTACT_GAP/2, POCKET_LENGTH/2, SIDE/2
+    h,w = FLOOR+DEPTH, WEB/2
+    d = sqrt(2)*w
+    # Centre of each diagonal divider follows y = pitch + (x-a).
+    # The two outer contacts in each row also wrap around the ends.
+    t = a-PITCH
+    if not (0 < EJECT_DIAMETER/2 < min(a,b) and 0 < FLOOR and
+            0 < BEVEL < DEPTH and 0 < w < t-d and
+            w < PITCH/2 and d+BEVEL < PITCH/2 and
+            1.5*PITCH < b and b+END_WALL < r and END_WALL > BEVEL):
+        raise ValueError("Check pocket, web, entry bevel and footprint dimensions.")
+    base = Part.makeBox(SIDE,SIDE,h,V(-r,-r,0))
+    # Ruled tool for a continuous 45 degree lead-in on all four sides.
+    def rim(offset):
+        x,y,z = a+offset,b+offset,h-BEVEL+offset
+        return Part.makePolygon([V(i*x,j*y,z) for i,j in
+                                 [(-1,-1),(1,-1),(1,1),(-1,1),(-1,-1)]])
+    entry = Part.makeLoft([rim(0),rim(BEVEL)],True,True)
+    cavity = Part.makeBox(2*a,2*b,DEPTH-BEVEL,V(-a,-b,FLOOR)).fuse(entry)
+    base = base.cut(cavity).cut(Part.makeCylinder(EJECT_DIAMETER/2,FLOOR+1,V(0,0,-0.5)))
+    inner = [(a,w),(r,w),(r,r-t-d),(a,PITCH-d)]
+    outer = [(a,PITCH+d),(r,r-t+d),(r,r),(w,r),(w,b+END_WALL),(a,b+END_WALL)]
+    parts = []
+    for sx,sy,first,second in [(1,1,1,2),(1,-1,4,3),(-1,-1,5,6),(-1,1,8,7)]:
+        for num,poly in [(first,outer),(second,inner)]:
+            solid = prism([(sx*x,sy*y) for x,y in poly],FLOOR,DEPTH).cut(cavity).removeSplitter()
+            parts.append((num,solid))
+            base = base.cut(solid)
+    result = [(0,base.removeSplitter())] + sorted(parts)
+    for n,s in result:
+        if s.isNull() or len(s.Solids)!=1 or not s.isValid() or s.Volume<=0:
+            raise RuntimeError("Invalid geometry for part %d" % n)
+    return result
+
+def install(parts):
+    doc = App.ActiveDocument
+    tag = "InvertedDIP8FFF"
+    if doc is None or doc.getObject(tag) is None:
+        doc = App.newDocument("DIP8Socket")
+    doc.openTransaction("Build inverted DIP-8 socket")
+    try:
+        group = doc.getObject(tag) or doc.addObject("App::DocumentObjectGroup",tag)
+        group.Label = "DIP-8 socket | inverted"
+        for n,shape in parts:
+            name = "SocketContact%d"%n if n else "SocketInsulator"
+            obj = next((o for o in group.Group if o.Name==name),None)
+            if obj is None:
+                obj = doc.addObject("Part::Feature",name)
+                group.addObject(obj)
+            obj.Label = "Conductor %d"%n if n else "Insulating carrier"
+            obj.Shape = shape
+            if App.GuiUp:
+                obj.ViewObject.ShapeColor = (0.21,0.26,0.30) if n else (0.95,0.73,0.32)
+                obj.ViewObject.DisplayMode = "Flat Lines"
+        doc.recompute()
+        doc.commitTransaction()
+    except Exception:
+        doc.abortTransaction()
+        raise
+    if App.GuiUp:
+        import FreeCADGui as Gui
+        view = Gui.activeDocument().activeView()
+        view.viewAxonometric()
+        view.fitAll()
+
+install(build())

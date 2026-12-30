@@ -1,0 +1,67 @@
+import math
+import FreeCAD as App
+import Part
+from FreeCAD import Vector
+
+# Dimensions in mm
+x  =  867.0    # Overall outside length in X
+y  =  262.0    # Overall outside length in Y
+dx =  10.0    # X pitch of bars running parallel to Y
+dy =  10.0    # Y pitch of bars running parallel to X
+gh =   2.0    # Width of every bar in the XY plane
+gv =   3.0    # Height of every bar in Z
+
+
+def openings(length, pitch, width):
+    """Return (start, size) for each clear opening along one axis."""
+    # The first bar starts at 0. The far frame bar starts at length - width.
+    far_bar = length - width
+    gaps = []
+    for i in range(math.ceil(far_bar / pitch)):
+        start = i * pitch + width
+        end = min((i + 1) * pitch, far_bar)
+        if end - start > 1e-7:
+            gaps.append((start, end - start))
+    return gaps
+
+
+if not all(math.isfinite(v) and v > 0 for v in (x, y, dx, dy, gh, gv)):
+    raise ValueError("All six dimensions must be finite and positive.")
+
+if dx <= gh or dy <= gh:
+    raise ValueError("Both pitches must exceed the bar width gh.")
+
+if x <= 2 * gh or y <= 2 * gh:
+    raise ValueError("Both outside dimensions must exceed twice the bar width.")
+
+# Make the outside boundary and the rectangular openings as a single face,
+# then extrude it. This gives one solid without having to fuse crossing bars.
+def rectangle_wire(x0, y0, width, depth):
+    corners = [
+        Vector(x0,         y0,         0),
+        Vector(x0 + width, y0,         0),
+        Vector(x0 + width, y0 + depth, 0),
+        Vector(x0,         y0 + depth, 0),
+    ]
+    return Part.makePolygon(corners + [corners[0]])
+
+
+x_gaps = openings(x, dx, gh)
+y_gaps = openings(y, dy, gh)
+
+wires = [rectangle_wire(0, 0, x, y)]
+for x0, clear_x in x_gaps:
+    for y0, clear_y in y_gaps:
+        wires.append(rectangle_wire(x0, y0, clear_x, clear_y))
+
+face = Part.makeFace(wires, "Part::FaceMakerBullseye")
+solid = face.extrude(Vector(0, 0, gv))
+
+doc = App.ActiveDocument or App.newDocument("Grid")
+grid = doc.addObject("Part::Feature", "RectangularGrid")
+grid.Label = "Rectangular grid"
+grid.Shape = solid
+doc.recompute()
+
+Gui.activeDocument().activeView().viewAxonometric()
+Gui.activeDocument().activeView().fitAll()
