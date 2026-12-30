@@ -15,6 +15,16 @@ The macro creates an independent FreeCAD document with the same solid in the sam
 
 The source model remains available. You can carry on designing with movable subassemblies and generate a fresh copy whenever you need the absolute coordinates.
 
+## Possible uses
+
+- **Sharing designs.** One designer may prefer to build each subassembly at the origin and move it into place. Another may prefer to work in the coordinates of the finished object. Both can work as they please and exchange a normalised copy.
+- **Checking alignment.** Do the fixing holes in a lid line up with the tapped holes in the box? If both parts are in their assembled positions, you can compare the axes of the cutting cylinders directly. For vertical holes, simply compare their X and Y coordinates.
+- **Making a drilling jig.** Copy the cylinders that cut the fixing holes, extend them through a blank plate and subtract them. The jig inherits the hole pattern, even if the holes came from several independently positioned parts.
+- **Adapting a repeated part.** Suppose four corners of a frame use links to the same bracket. In the normalised copy you can enlarge a hole in just one bracket without altering the other three.
+- **Writing other macros.** A Python program can read the positions and orientations of the primitives without having to walk back up the tree to calculate them. It could, for example, group candidate holes by diameter and drilling direction to produce a preliminary machining schedule.
+
+That last example still needs a little care. A cylinder subtracted from the block may make a hole, but a cylinder subtracted from the tool used to hollow out the block may leave a **boss**. Normalisation tells you where the cylinder is. Its place in the Boolean expression tells you what it does.
+
 ## A worked example
 
 Take a 40 × 20 × 6 mm block at the origin. Cut a through-hole with a cylinder of radius 2 mm and height 10 mm, starting at (10, 5, −2) and pointing along +Z. Rotate the cut solid 90° about the Z axis at the origin, then translate it by (100, 20, 0) mm.
