@@ -8,7 +8,7 @@ The macro creates an independent FreeCAD document with the same solid in the sam
 
 ## Using the macro
 
-1. Download [CSGToLeaves-v2.FCMacro](./CSG-Normaliser.py). Save the raw file in your FreeCAD macro directory. You can find the directory in **Macro → Macros…**.
+1. Download [CSG-Normaliser.py](./CSG-Normaliser.py). Save the raw file in your FreeCAD macro directory. You can find the directory in **Macro → Macros…**.
 2. Open your model and select **one object in the model tree**. Choose the final operation for the whole model, or the top operation of just the branch you want to convert.
 3. In **Macro → Macros…**, select `CSG-Normaliser.py` and click **Execute**.
 4. Expand the tree in the new document. Select a primitive and inspect **Data → Placement**. Save the new document if you want to keep it.
