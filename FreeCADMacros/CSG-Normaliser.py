@@ -3,6 +3,13 @@ Creates an independent document. Dimensions and placements are evaluated once.
 For use from Python: new_root = csg_to_leaves(old_root)
 Only rigid placements, native solid primitives and the operations below are accepted.
 A plain Part::Feature has no recoverable construction history.
+
+Written by GPT 6.3 Astra
+
+30 December 2026
+
+Licence: GPL
+
 """
 import FreeCAD as App
 import Part
