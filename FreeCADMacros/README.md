@@ -80,3 +80,77 @@ If conversion fails, the macro closes the incomplete copy. Check **View → Pane
 - **Unsupported CSG node** — the message names the object and its FreeCAD type. Check that you selected a supported Part operation.
 - **Cannot uniquely identify an edge** — the rebuilt operand has no matching edge or more than one plausible match.
 - **Rebuilt solid failed the two-way volume difference check** — the geometry differs or the modelling kernel could not verify equivalence. Try the same check on smaller branches to locate the discrepancy.
+
+## Other FreeCAD macros
+
+Some of these are small experiments or recordings of particular editing operations. Read them before running them, especially those that change or delete named objects. Several older macros use Python 2 or PyQt4 and may need updating for recent versions of FreeCAD.
+
+### Mechanical parts and fasteners
+
+- [`beam.FCMacro`](./beam.FCMacro) — Builds a polygonal space-frame beam with options for screw holes and captive nuts.
+- [`custom-thread.FCMacro`](./custom-thread.FCMacro) — Sweeps a thread profile along a helix and joins it to a cylindrical core, with adjustable pitch, diameters and number of turns.
+- [`divider.fcmacro`](./divider.fcmacro) — Generates one of the sectors of a large disc designed to be printed in pieces and screwed together in a staggered pattern.
+- [`Gear.FCMacro`](./Gear.FCMacro) — Draws a polygonal gear or rack profile from parameters including tooth count and circular pitch.
+- [`Gear-ab.FCMacro`](./Gear-ab.FCMacro) — A variant of the gear generator whose diagnostic call to `poly.len()` needs changing to `len(poly)` before it can draw the profile.
+- [`old-gear.FCMacro`](./old-gear.FCMacro) — Generates a pinion or a mating rack, with an option to leave extra material at the end of the rack.
+- [`M-series-nut holes.FCMacro`](./M-series-nut%20holes.FCMacro) — Makes a hexagonal solid to subtract from a part to form a recess for a metric nut.
+- [`screw_maker1_2.FCMacro`](./screw_maker1_2.FCMacro) — Provides a dialogue for generating standard fasteners including screws, bolts, nuts and washers.
+- [`spring.FCMacro`](./spring.FCMacro) — Draws a helical spring path whose pitch and radius can be varied from turn to turn.
+
+### Printable objects and patterns
+
+- [`beehive.fcmacro`](./beehive.fcmacro) — Lays out staggered rows of hexagonal prisms to form the nesting passages of a solitary bee house.
+- [`gpt-dip.FCMacro`](./gpt-dip.FCMacro) — Builds a socket for an upside-down eight-pin DIP integrated circuit, with an insulating body and eight separate contacts.
+- [`grid.FCMacro`](./grid.FCMacro) — Makes a rectangular grid as a single solid, with independently adjustable pitches in X and Y.
+- [`GrillHoles.FCMacro`](./GrillHoles.FCMacro) — Arranges cylinders in staggered rows within a circle for cutting the holes in a grille.
+- [`random-cylinder-pattern.FCMacro`](./random-cylinder-pattern.FCMacro) — Fuses cylinders with random positions, directions and lengths, placing their centres within a specified rectangular volume.
+- [`screw-top-box.fcmacro`](./screw-top-box.fcmacro) — Makes a rectangular box with corner screw bosses and a separate lid with countersunk screw holes.
+- [`screw-topped-box.py`](./screw-topped-box.py) — Generates the same type of screw-fastened box and lid with different default dimensions.
+- [`serpentine.FCMacro`](./serpentine.FCMacro) — Joins parallel bars at alternate ends to make a continuous serpentine strip of rectangular cross-section.
+- [`sieve.py`](./sieve.py) — Makes the cylindrical body of a sieve with a solid base, leaving the mesh holes to be added.
+
+### Copying and document utilities
+
+- [`bumpcopy.FCMacro`](./bumpcopy.FCMacro) — Makes a circular array of copies of the first selected shape about the global Z axis.
+- [`linecopy.FCMacro`](./linecopy.FCMacro) — Makes equally spaced copies of the first selected shape along the Y axis.
+- [`rowcopy.FCMacro`](./rowcopy.FCMacro) — Copies the first selected shape at multiples of a displacement vector, initially along the X axis.
+- [`force-recompute.FCMacro`](./force-recompute.FCMacro) — Marks every object in the active document as changed and recomputes the document.
+- [`leaf-transform.FCMacro`](./leaf-transform.FCMacro) — Prints the placement of each object in the active document.
+
+### Curves, surfaces and modelling examples
+
+- [`3D-curve.FCMacro`](./3D-curve.FCMacro) — Interpolates a 3D B-spline through four specified points.
+- [`3D-curve.fcmacro`](./3D-curve.fcmacro) — Interpolates a longer 3D B-spline through a list of coordinates, with alternative point sets in the comments.
+- [`sb3D-curve.fcmacro`](./sb3D-curve.fcmacro) — Draws a 3D B-spline through five specified points.
+- [`spline.py`](./spline.py) — Draws a scaled B-spline profile and the straight line joining its ends.
+- [`makePolygon.fcmacro`](./makePolygon.fcmacro) — Joins a series of points with straight lines and makes a planar face from the resulting outline.
+- [`Cylinder.FCMacro`](./Cylinder.FCMacro) — Makes a 270° sector of a cylinder with its axis along Z.
+- [`Cylinder Sector.fcmacro`](./Cylinder%20Sector.fcmacro) — Makes a 180° sector of a cylinder with its axis along Y.
+- [`fractal-surface.FCMacro`](./fractal-surface.FCMacro) — Generates a rough surface by recursively subdividing a triangle and randomly displacing the new points.
+- [`t.FCMacro`](./t.FCMacro) — Models a bottle with a rounded body and a cylindrical neck.
+- [`TransformsToLeaves.FCMacro`](./TransformsToLeaves.FCMacro) — Fuses a cylinder and a box and translates the result to make a test shape.
+- [`a.FCMacro`](./a.FCMacro) — Records the creation of a box and cylinder, their union and a subsequent change to the union’s placement.
+- [`d.FCMacro`](./d.FCMacro) — **Deletes** the object `cylx10y20z` from the document named `Unnamed` and recomputes it.
+- [`xtest.FCMacro`](./xtest.FCMacro) — **Removes** `Fusion001`, applies the same rotation and translation to `Box001` and `Cylinder001`, then recreates their union.
+- [`SallyTest/Corner Box.FCMacro`](./SallyTest/Corner%20Box.FCMacro) — Makes a rectangular test block sized from the screw head radius, screw length and wall thickness.
+
+### DXF support modules
+
+- [`dxfColorMap.py`](./dxfColorMap.py) — Maps AutoCAD colour indices to RGB values.
+- [`dxfImportObjects.py`](./dxfImportObjects.py) — Wraps DXF entities in Python objects for use by an importer.
+- [`dxfLibrary.py`](./dxfLibrary.py) — Provides classes for constructing drawings and writing DXF files.
+- [`dxfReader.py`](./dxfReader.py) — Reads a DXF file and parses its contents into a tree of Python objects.
+
+### Legacy versions
+
+- [`Legacy/3D-curve.fcmacro`](./Legacy/3D-curve.fcmacro) — An archived copy of the longer 3D B-spline example.
+- [`Legacy/sb3D-curve.fcmacro`](./Legacy/sb3D-curve.fcmacro) — An archived copy of the five-point B-spline example.
+- [`Legacy/Gear.FCMacro`](./Legacy/Gear.FCMacro) — An earlier version of the gear and rack profile generator.
+- [`Legacy/old-gear.FCMacro`](./Legacy/old-gear.FCMacro) — An archived copy of the pinion and rack generator with the extra end option.
+- [`Legacy/linecopy.FCMacro`](./Legacy/linecopy.FCMacro) — Makes a stepped row of copies, advancing 9 mm along X and rising 0.3 mm along Z at each step.
+- [`Legacy/spring.FCMacro`](./Legacy/spring.FCMacro) — An earlier copy of the variable-pitch and variable-radius spring generator.
+- [`Legacy/xtest.FCMacro`](./Legacy/xtest.FCMacro) — An archived copy of the experiment that removes and rebuilds a fusion after moving its operands.
+- [`Legacy/dxfColorMap.py`](./Legacy/dxfColorMap.py) — An archived copy of the AutoCAD colour lookup table.
+- [`Legacy/dxfImportObjects.py`](./Legacy/dxfImportObjects.py) — An archived copy of the DXF entity wrappers.
+- [`Legacy/dxfLibrary.py`](./Legacy/dxfLibrary.py) — An archived copy of the DXF drawing and file-writing library.
+- [`Legacy/dxfReader.py`](./Legacy/dxfReader.py) — An archived copy of the DXF parser.
